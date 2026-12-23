@@ -21,6 +21,21 @@ jobs:
         run: |
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          # Godot 4.3 expects command-line tools at cmdline-tools/latest.
+          if [ ! -d "$SDK_ROOT/cmdline-tools/latest" ]; then
+            TOOL_DIR="$(find "$SDK_ROOT/cmdline-tools" -mindepth 1 -maxdepth 1 -type d ! -name latest | sort -V | tail -n 1)"
+            if [ -n "$TOOL_DIR" ]; then
+              ln -s "$TOOL_DIR" "$SDK_ROOT/cmdline-tools/latest"
+            fi
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT"
+          test -x "$SDK_ROOT/platform-tools/adb"
+          test -d "$SDK_ROOT/platforms/android-34"
+          test -d "$SDK_ROOT/build-tools/34.0.0"
+          test -d "$SDK_ROOT/cmdline-tools/latest"
+          test -d "$SDK_ROOT/ndk/23.2.8568313"
+          test -d "$SDK_ROOT/cmake/3.10.2.4988404"
       - name: Install Godot 4.3 and export templates
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
@@ -32,23 +47,24 @@ jobs:
           cp -a templates-unpacked/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
       - name: Configure Godot Android SDK paths
         run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
 
           [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/android_sdk_path = "$SDK_ROOT"
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
+          test -x "$JAVA_HOME/bin/java"
+          cat "$HOME/.config/godot/editor_settings-4.tres"
       - name: Validate and export Android APK
         run: |
           mkdir -p build "$HOME/.local/share/godot/keystores"
           DEBUG_KEYSTORE="$HOME/.local/share/godot/keystores/debug.keystore"
           keytool -genkeypair -v -keystore "$DEBUG_KEYSTORE" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          # Import project resources without signing variables in the editor process.
           unset GODOT_ANDROID_KEYSTORE_DEBUG_PATH GODOT_ANDROID_KEYSTORE_DEBUG_USER GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD
           godot --headless --path game3d --editor --quit --verbose
-          # Supply all three signing values together only to the export process.
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$DEBUG_KEYSTORE" GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android godot --headless --path game3d --export-debug "Android" ../build/ShahrFarsh.apk --verbose
           test -s build/ShahrFarsh.apk
       - uses: actions/upload-artifact@v4
