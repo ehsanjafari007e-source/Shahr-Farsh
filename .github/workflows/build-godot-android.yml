@@ -37,7 +37,9 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
         run: |
           mkdir -p build "$HOME/.android"
-          keytool -genkeypair -v -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" || true
+          keytool -genkeypair -v -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          # Put the signing values directly into the export preset as well as the environment.
+          sed -i "/^\\[preset.0.options\\]/a keystore/debug=\\\"$GODOT_ANDROID_KEYSTORE_DEBUG_PATH\\\"\\nkeystore/debug_user=\\\"androiddebugkey\\\"\\nkeystore/debug_password=\\\"android\\\"" game3d/export_presets.cfg
           godot --headless --path game3d --editor --quit --verbose
           godot --headless --path game3d --export-debug "Android" ../build/ShahrFarsh.apk --verbose
           test -s build/ShahrFarsh.apk
