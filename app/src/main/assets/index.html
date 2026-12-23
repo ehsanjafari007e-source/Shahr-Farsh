@@ -1,51 +1,26 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>شهر فرش</title>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>شهر فرش</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#d9e8ef;color:#20242a;font-family:Tahoma,Arial;overflow:hidden}
-#scene{height:100vh;position:relative;background:linear-gradient(#d7e6ec 0 62%,#9c8873 62%);padding:16px}
-header{background:#ffffffcc;padding:12px;border-radius:12px;text-align:center;font-weight:bold}
-.store{position:absolute;inset:90px 4% 92px;background:linear-gradient(90deg,#d9c6a9,#f2e7d5,#cbb594);border:10px solid #876b4d;border-bottom-width:22px;display:flex;align-items:center;justify-content:space-around;gap:8px}
-.rug{width:28%;height:34%;border:9px double #e6c77e;background:repeating-linear-gradient(45deg,#8b2727,#8b2727 10px,#d5a34b 10px,#d5a34b 18px);box-shadow:0 6px 12px #3338;cursor:pointer}
-.rug:nth-child(2){background:repeating-linear-gradient(90deg,#183f58,#183f58 8px,#c9aa62 8px,#c9aa62 15px)}
-.rug:nth-child(3){background:repeating-linear-gradient(0deg,#4c274e,#4c274e 9px,#d5b16c 9px,#d5b16c 17px)}
-#dialog{position:absolute;bottom:12px;left:4%;right:4%;background:#fff;border-radius:12px;padding:12px;min-height:66px;box-shadow:0 4px 12px #0003;font-size:14px;line-height:1.9}
-button{border:0;background:#245c45;color:white;padding:10px 18px;border-radius:8px;font-size:15px;margin:4px}
-#basement{display:none;position:absolute;inset:0;background:linear-gradient(#292929,#080808);color:white;text-align:center;padding:18vh 18px 0}
-</style>
-</head>
-<body>
-<div id="scene">
-<header>فروشگاه شهر فرش — خوش آمدید</header>
-<div class="store" id="store">
-<div class="rug" role="button" aria-label="فرش اول" onclick="look(0)"></div>
-<div class="rug" role="button" aria-label="فرش دوم" onclick="look(1)"></div>
-<div class="rug" role="button" aria-label="فرش سوم" onclick="look(2)"></div>
-</div>
-<div id="dialog">برای دیدن قیمت، روی یکی از فرش‌ها بزن.</div>
-</div>
-<div id="basement">
-<h1>شهر فرش</h1>
-<p>مشتری عزیز، به بخش فرش‌های اقتصادی خوش آمدید!</p>
-<button onclick="location.reload()">شروع دوباره</button>
-</div>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#fff;font-family:Tahoma,Arial;overflow:hidden}#game{height:100dvh;position:relative;overflow:hidden;background:linear-gradient(#9dc4d8 0 58%,#8c7966 58%)}.room{background:linear-gradient(#e9dfd0 0 68%,#9a7555 68%)}.wall{position:absolute;inset:0 0 32%;background:linear-gradient(90deg,#d9c8b3,#f1e8dc,#d6c3aa);border-bottom:12px solid #795b42}.window{position:absolute;left:8%;top:12%;width:24%;height:28%;background:linear-gradient(#86b9d5,#e6f4f8);border:9px solid #76553c}.sofa{position:absolute;bottom:15%;left:10%;width:37%;height:25%;background:#55766f;border-radius:22px 22px 8px 8px;box-shadow:inset 0 -18px #3e5e58}.tv{position:absolute;right:9%;top:13%;width:36%;height:31%;background:#171717;border:12px solid #4b4038;border-radius:9px;display:grid;place-items:center;text-align:center;color:#ffe7a2;font-weight:bold;font-size:clamp(12px,2.4vw,22px);box-shadow:0 10px 20px #0007}.tv small{display:block;color:white;font-size:12px}.rugfloor{position:absolute;bottom:2%;left:30%;width:42%;height:18%;background:repeating-linear-gradient(45deg,#8d2929,#8d2929 12px,#d4ad62 12px,#d4ad62 21px);transform:perspective(220px) rotateX(28deg);border:7px double #f1d38b}
+#dialog{position:absolute;z-index:10;bottom:12px;left:3%;right:3%;background:#fff;color:#222;padding:12px;border-radius:13px;min-height:84px;box-shadow:0 5px 20px #0008;font-size:14px;line-height:1.9}button{background:#17634b;color:white;border:0;border-radius:9px;padding:10px 15px;font:inherit;margin:4px}#sceneName{position:absolute;z-index:4;top:10px;right:10px;background:#0009;padding:7px 12px;border-radius:9px}
+.store{background:linear-gradient(#d7e8ee 0 57%,#92765a 57%)}.store:before{content:"";position:absolute;inset:0 0 43%;background:repeating-linear-gradient(90deg,#e5d6c1 0 18%,#f7eddf 18% 36%);clip-path:polygon(0 0,100% 0,84% 100%,16% 100%)}.aisle{position:absolute;inset:25% 13% 14%;background:linear-gradient(90deg,#b99a73,#e7d5b9,#b99a73);clip-path:polygon(28% 0,72% 0,100% 100%,0 100%)}.carpet{position:absolute;width:24%;height:35%;top:37%;border:8px double #e6c77e;box-shadow:0 10px 18px #0008;transform:perspective(400px) rotateX(8deg);cursor:pointer}.c1{right:7%;background:repeating-linear-gradient(45deg,#8b2727,#8b2727 9px,#d5a34b 9px,#d5a34b 17px)}.c2{right:38%;background:repeating-linear-gradient(90deg,#183f58,#183f58 8px,#c9aa62 8px,#c9aa62 15px)}.c3{left:7%;background:repeating-linear-gradient(0deg,#4c274e,#4c274e 9px,#d5b16c 9px,#d5b16c 17px)}
+.person{position:absolute;z-index:3;bottom:18%;left:44%;width:75px;height:150px;display:none}.head{width:45px;height:45px;border-radius:50%;background:#d6a47f;margin:auto;border:3px solid #553b2d}.body{height:78px;width:62px;margin:auto;background:#243d59;border-radius:18px 18px 8px 8px}.legs{display:flex;justify-content:center;gap:8px}.legs i{height:30px;width:20px;background:#282828}
+#fade{display:none;position:absolute;inset:0;background:#000;z-index:8}#basement{display:none;position:absolute;inset:0;background:radial-gradient(#454545,#080808);z-index:6;text-align:center;padding:18vh 20px}
+</style></head><body>
+<div id="game" class="room"><div id="sceneName">خانه</div><div class="wall"></div><div class="window"></div><div class="sofa"></div><div class="tv" id="tv">تبلیغ شهر فرش<small>برای خانه‌ات، انتخابی بزرگ!</small></div><div class="rugfloor"></div></div>
+<div id="dialog">تلویزیون روشن است. تبلیغ شهر فرش توجهت را جلب می‌کند.<br><button onclick="leaveHome()">خاموش کردن تلویزیون و رفتن به شهر فرش</button></div>
+<div id="fade"></div><div id="basement"><h1>شهر فرش</h1><p>مشتری عزیز، به بخش فرش‌های اقتصادی خوش آمدید!</p><p>صدای بلندگو در زیرزمین می‌پیچد...</p><button onclick="location.reload()">شروع دوباره</button></div>
 <script>
+const game=document.getElementById('game'),dlg=document.getElementById('dialog'),name=document.getElementById('sceneName');
+function say(t,b='ادامه',fn='next'){dlg.innerHTML=t+'<br><button onclick="'+fn+'()">'+b+'</button>'}
+function leaveHome(){name.textContent='مسیر فروشگاه';game.className='store';game.innerHTML='<div class="aisle"></div><div style="position:absolute;top:8%;width:100%;text-align:center;color:#493b2c;font-size:24px;font-weight:bold">فروشگاه بزرگ شهر فرش</div>';say('بعد از دیدن تبلیغ، تصمیم می‌گیری سری به فروشگاه بزنی. چند دقیقه بعد به شهر فرش می‌رسی.','ورود به فروشگاه','enterStore')}
+function enterStore(){name.textContent='داخل فروشگاه';game.innerHTML='<div class="aisle"></div><div class="carpet c1" onclick="inspect(0)"></div><div class="carpet c2" onclick="inspect(1)"></div><div class="carpet c3" onclick="inspect(2)"></div><div id="pj" class="person"><div class="head"></div><div class="body"></div><div class="legs"><i></i><i></i></div></div>';say('وارد فروشگاه می‌شوی. سه فرش توجهت را جلب می‌کنند. برای بررسی هر سه، رویشان بزن.','باشه','noop')}
+function noop(){}
 let seen=[];
-const lines=["وای! این چقدر گرونه!","این یکی دیگه چرا این‌قدر گرونه؟!","مگه نخ طلاش کردن؟!"];
-function look(i){
- if(seen.includes(i)) return;
- seen.push(i);
- const d=document.getElementById('dialog');
- if(seen.length<3){d.textContent=lines[i]+"  فرش بعدی رو هم ببینم...";return;}
- d.innerHTML="پژمان: آقا، با قیمت‌ها مشکل داری؟<br>مشتری: این قیمت‌ها پول سه ماه حقوقمه!<br><button onclick='next()'>رفتن به آسانسور</button>";
-}
-function next(){
- document.getElementById('scene').style.display='none';
- document.getElementById('basement').style.display='block';
-}
-</script>
-</body>
-</html>
+const lines=['وای! این چقدر گرونه!','این یکی دیگه چرا این‌قدر گرونه؟!','مگه نخ طلاش کردن؟!'];
+function inspect(i){if(seen.includes(i))return;seen.push(i);if(seen.length<3){dlg.textContent=lines[i]+' با تعجب به قیمت نگاه می‌کنی.';return;}document.getElementById('pj').style.display='block';dlg.innerHTML=lines[i]+'<br>ناگهان پژمان جلوی تو ظاهر می‌شود!<br><button onclick="pejman()">برگشتن</button>'}
+function pejman(){say('پژمان: آقا، با قیمت‌ها مشکل داری؟','جواب دادن','answer')}
+function answer(){say('تو: با این قیمت‌ها باید سه ماه حقوقم رو بدم!<br>پژمان: اگر با قیمت‌ها مشکل داری، فرش‌های ارزون‌تر توی زیرزمینه. با آسانسور می‌برمت.','رفتن به آسانسور','elevator')}
+function elevator(){name.textContent='آسانسور';game.style.background='linear-gradient(90deg,#777,#ddd,#777)';game.innerHTML='<div style="position:absolute;inset:5% 30%;border:12px solid #555;background:linear-gradient(90deg,#aaa,#eee,#aaa);display:grid;place-items:center;color:#222;font-size:25px">آسانسور</div>';say('در آسانسور بسته می‌شود. پژمان دکمهٔ زیرزمین را می‌زند...','ادامه','blackout')}
+function blackout(){document.getElementById('fade').style.display='block';setTimeout(()=>{game.style.display='none';dlg.style.display='none';document.getElementById('fade').style.display='none';document.getElementById('basement').style.display='block'},1100)}
+</script></body></html>
