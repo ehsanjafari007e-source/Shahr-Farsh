@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>شهر فرش</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#d9e8ef;color:#20242a;font-family:Tahoma,Arial;overflow:hidden}
+#scene{height:100vh;position:relative;background:linear-gradient(#d7e6ec 0 62%,#9c8873 62%);padding:16px}
+header{background:#ffffffcc;padding:12px;border-radius:12px;text-align:center;font-weight:bold}
+.store{position:absolute;inset:90px 4% 92px;background:linear-gradient(90deg,#d9c6a9,#f2e7d5,#cbb594);border:10px solid #876b4d;border-bottom-width:22px;display:flex;align-items:center;justify-content:space-around;gap:8px}
+.rug{width:28%;height:34%;border:9px double #e6c77e;background:repeating-linear-gradient(45deg,#8b2727,#8b2727 10px,#d5a34b 10px,#d5a34b 18px);box-shadow:0 6px 12px #3338;cursor:pointer}
+.rug:nth-child(2){background:repeating-linear-gradient(90deg,#183f58,#183f58 8px,#c9aa62 8px,#c9aa62 15px)}
+.rug:nth-child(3){background:repeating-linear-gradient(0deg,#4c274e,#4c274e 9px,#d5b16c 9px,#d5b16c 17px)}
+#dialog{position:absolute;bottom:12px;left:4%;right:4%;background:#fff;border-radius:12px;padding:12px;min-height:66px;box-shadow:0 4px 12px #0003;font-size:14px;line-height:1.9}
+button{border:0;background:#245c45;color:white;padding:10px 18px;border-radius:8px;font-size:15px;margin:4px}
+#basement{display:none;position:absolute;inset:0;background:linear-gradient(#292929,#080808);color:white;text-align:center;padding:18vh 18px 0}
+</style>
+</head>
+<body>
+<div id="scene">
+<header>فروشگاه شهر فرش — خوش آمدید</header>
+<div class="store" id="store">
+<div class="rug" role="button" aria-label="فرش اول" onclick="look(0)"></div>
+<div class="rug" role="button" aria-label="فرش دوم" onclick="look(1)"></div>
+<div class="rug" role="button" aria-label="فرش سوم" onclick="look(2)"></div>
+</div>
+<div id="dialog">برای دیدن قیمت، روی یکی از فرش‌ها بزن.</div>
+</div>
+<div id="basement">
+<h1>شهر فرش</h1>
+<p>مشتری عزیز، به بخش فرش‌های اقتصادی خوش آمدید!</p>
+<button onclick="location.reload()">شروع دوباره</button>
+</div>
+<script>
+let seen=[];
+const lines=["وای! این چقدر گرونه!","این یکی دیگه چرا این‌قدر گرونه؟!","مگه نخ طلاش کردن؟!"];
+function look(i){
+ if(seen.includes(i)) return;
+ seen.push(i);
+ const d=document.getElementById('dialog');
+ if(seen.length<3){d.textContent=lines[i]+"  فرش بعدی رو هم ببینم...";return;}
+ d.innerHTML="پژمان: آقا، با قیمت‌ها مشکل داری؟<br>مشتری: این قیمت‌ها پول سه ماه حقوقمه!<br><button onclick='next()'>رفتن به آسانسور</button>";
+}
+function next(){
+ document.getElementById('scene').style.display='none';
+ document.getElementById('basement').style.display='block';
+}
+</script>
+</body>
+</html>
