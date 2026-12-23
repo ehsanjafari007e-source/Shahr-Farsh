@@ -31,17 +31,15 @@ jobs:
           unzip -q Godot_v4.3-stable_export_templates.tpz -d templates-unpacked
           cp -a templates-unpacked/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
       - name: Validate and export Android APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
         run: |
-          mkdir -p build "$HOME/.android"
-          keytool -genkeypair -v -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          # Put the signing values directly into the export preset as well as the environment.
-          sed -i "/^\\[preset.0.options\\]/a keystore/debug=\\\"$GODOT_ANDROID_KEYSTORE_DEBUG_PATH\\\"\\nkeystore/debug_user=\\\"androiddebugkey\\\"\\nkeystore/debug_password=\\\"android\\\"" game3d/export_presets.cfg
+          mkdir -p build "$HOME/.local/share/godot/keystores"
+          DEBUG_KEYSTORE="$HOME/.local/share/godot/keystores/debug.keystore"
+          keytool -genkeypair -v -keystore "$DEBUG_KEYSTORE" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          # Import project resources without signing variables in the editor process.
+          unset GODOT_ANDROID_KEYSTORE_DEBUG_PATH GODOT_ANDROID_KEYSTORE_DEBUG_USER GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD
           godot --headless --path game3d --editor --quit --verbose
-          godot --headless --path game3d --export-debug "Android" ../build/ShahrFarsh.apk --verbose
+          # Supply all three signing values together only to the export process.
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$DEBUG_KEYSTORE" GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android godot --headless --path game3d --export-debug "Android" ../build/ShahrFarsh.apk --verbose
           test -s build/ShahrFarsh.apk
       - uses: actions/upload-artifact@v4
         with:
