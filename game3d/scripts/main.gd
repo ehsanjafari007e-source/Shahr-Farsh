@@ -221,7 +221,6 @@ func _process(_delta: float) -> void:
     else:
         player.velocity.y = -0.2
     player.move_and_slide()
-    control_state = Vector2.ZERO
     _refresh_hint()
 
 func _refresh_hint() -> void:
