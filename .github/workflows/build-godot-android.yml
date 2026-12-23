@@ -1,0 +1,25 @@
+name: Build Shahr Farsh 3D Android
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "game3d/**"
+      - ".github/workflows/build-godot-android.yml"
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path game3d --editor --quit
+          godot --headless --path game3d --export-debug "Android" ../build/ShahrFarsh.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShahrFarsh-3D-Android
+          path: build/ShahrFarsh.apk
+          if-no-files-found: error
+          retention-days: 30
