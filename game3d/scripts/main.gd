@@ -166,7 +166,7 @@ func _build_ui() -> void:
     _add_menu_button(vb, "شروع دوباره", _restart_game)
     _add_menu_button(vb, "خروج", func(): get_tree().quit())
 
-func _make_button(parent: Control, text_value: String, offset: Vector2, size_value: Vector2, action: Callable, right_side := false) -> void:
+func _make_button(parent: Node, text_value: String, offset: Vector2, size_value: Vector2, action: Callable, right_side := false) -> void:
     var b := Button.new()
     b.text = text_value
     b.size = size_value
@@ -236,7 +236,7 @@ func _refresh_hint() -> void:
         hint_label.text = "با پژمان صحبت کن"
     else:
         hint_label.text = ""
-    status_label.text = ["خانه", "فروشگاه", "زیرزمین"].get(["home","store","basement"].find(phase), "شهر فرش")
+    status_label.text = "خانه" if phase == "home" else ("فروشگاه" if phase == "store" else "زیرزمین")
 
 func _nearest_target() -> String:
     if phase == "home":
