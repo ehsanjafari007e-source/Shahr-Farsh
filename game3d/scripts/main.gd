@@ -110,6 +110,7 @@ func _build_player() -> void:
 
 func _build_ui() -> void:
     var layer := CanvasLayer.new()
+    layer.process_mode = Node.PROCESS_MODE_ALWAYS
     add_child(layer)
     var top := Label.new()
     top.text = "شهر فرش"
@@ -179,7 +180,20 @@ func _make_button(parent: Control, text_value: String, offset: Vector2, size_val
         b.anchor_top = 1
         b.anchor_bottom = 1
         b.position = Vector2(offset.x, offset.y)
-    b.pressed.connect(action)
+    if text_value == "▲":
+        b.button_down.connect(func(): control_state.y = -1)
+        b.button_up.connect(func(): control_state.y = 0)
+    elif text_value == "▼":
+        b.button_down.connect(func(): control_state.y = 1)
+        b.button_up.connect(func(): control_state.y = 0)
+    elif text_value == "◀":
+        b.button_down.connect(func(): control_state.x = -1)
+        b.button_up.connect(func(): control_state.x = 0)
+    elif text_value == "▶":
+        b.button_down.connect(func(): control_state.x = 1)
+        b.button_up.connect(func(): control_state.x = 0)
+    else:
+        b.pressed.connect(action)
     parent.add_child(b)
 
 func _add_menu_button(parent: VBoxContainer, text_value: String, action: Callable) -> void:
@@ -232,7 +246,7 @@ func _nearest_target() -> String:
         if is_instance_valid(npc) and npc.visible and player.position.distance_to(npc.position) < 3.0: return "pejman"
         for i in range(3):
             if not seen[i] and player.position.distance_to(carpet_positions[i]) < 2.5: return "carpet"
-        if player.position.distance_to(elevator_pos) < 3.0 and seen.all(true): return "elevator"
+        if player.position.distance_to(elevator_pos) < 3.0 and seen.count(true) == 3: return "elevator"
     return ""
 
 func _interact() -> void:
@@ -249,7 +263,7 @@ func _interact() -> void:
                 var lines := ["وای! این چقدر گرونه!", "این یکی دیگه چرا این‌قدر گرونه؟!", "مگه نخ طلاش کردن؟!"]
                 _show_dialog(lines[i])
                 break
-        if seen.all(true):
+        if seen.count(true) == 3:
             _spawn_pejman()
             _show_dialog("مردی با کت‌وشلوار جلو می‌آید...")
     elif target == "pejman":
@@ -313,7 +327,7 @@ func _load_game() -> void:
         phase = cfg.get_value("game", "phase", "home")
         seen = cfg.get_value("game", "seen", [false,false,false])
         player.position = cfg.get_value("game", "player_position", home_spawn)
-        if seen.all(true) and phase == "store": _spawn_pejman()
+        if seen.count(true) == 3 and phase == "store": _spawn_pejman()
         _show_dialog("ذخیره بازی بارگذاری شد.")
     else:
         _show_dialog("هنوز ذخیره‌ای وجود ندارد.")
