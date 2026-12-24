@@ -22,13 +22,14 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
-          # Godot 4.3 expects command-line tools at cmdline-tools/latest.
-          if [ ! -d "$SDK_ROOT/cmdline-tools/latest" ]; then
-            TOOL_DIR="$(find "$SDK_ROOT/cmdline-tools" -mindepth 1 -maxdepth 1 -type d ! -name latest | sort -V | tail -n 1)"
-            if [ -n "$TOOL_DIR" ]; then
-              ln -s "$TOOL_DIR" "$SDK_ROOT/cmdline-tools/latest"
-            fi
+          # sdkmanager may install the requested latest tools in latest-2
+          # when the runner image already contains an older latest directory.
+          if [ -d "$SDK_ROOT/cmdline-tools/latest-2" ]; then
+            rm -rf "$SDK_ROOT/cmdline-tools/latest"
+            mv "$SDK_ROOT/cmdline-tools/latest-2" "$SDK_ROOT/cmdline-tools/latest"
           fi
+          test -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --version
           echo "ANDROID_HOME=$SDK_ROOT"
           test -x "$SDK_ROOT/platform-tools/adb"
           test -d "$SDK_ROOT/platforms/android-34"
