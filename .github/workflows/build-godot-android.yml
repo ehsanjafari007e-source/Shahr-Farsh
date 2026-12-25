@@ -22,19 +22,15 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
-          # sdkmanager may install the requested latest tools in latest-2
-          # when the runner image already contains an older latest directory.
           if [ -d "$SDK_ROOT/cmdline-tools/latest-2" ]; then
             rm -rf "$SDK_ROOT/cmdline-tools/latest"
             mv "$SDK_ROOT/cmdline-tools/latest-2" "$SDK_ROOT/cmdline-tools/latest"
           fi
           test -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --version
-          echo "ANDROID_HOME=$SDK_ROOT"
           test -x "$SDK_ROOT/platform-tools/adb"
           test -d "$SDK_ROOT/platforms/android-34"
           test -d "$SDK_ROOT/build-tools/34.0.0"
-          test -d "$SDK_ROOT/cmdline-tools/latest"
           test -d "$SDK_ROOT/ndk/23.2.8568313"
           test -d "$SDK_ROOT/cmake/3.10.2.4988404"
       - name: Install Godot 4.3 and export templates
@@ -58,54 +54,18 @@ jobs:
           export/android/java_sdk_path = "$JAVA_HOME"
           EOF
           test -x "$JAVA_HOME/bin/java"
-          cat "$HOME/.config/godot/editor_settings-4.tres"
       - name: Validate and export Android APK
         run: |
+          set -euxo pipefail
           mkdir -p build "$HOME/.local/share/godot/keystores"
           DEBUG_KEYSTORE="$HOME/.local/share/godot/keystores/debug.keystore"
           keytool -genkeypair -v -keystore "$DEBUG_KEYSTORE" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          # Configure all debug signing fields explicitly in the preset; this avoids
-          # a blank Android preset validation error in headless Godot 4.3.
-          python3 - "$DEBUG_KEYSTORE" <<'PY'
-          from pathlib import Path
-          import re, sys
-          path = Path("game3d/export_presets.cfg")
-          data = path.read_text()
-          marker = "[preset.0.options]"
-          if marker not in data:
-              raise SystemExit("Android export preset options section is missing")
-          head, tail = data.split(marker, 1)
-          for key, value in (
-              ("keystore/debug", sys.argv[1]),
-              ("keystore/debug_user", "androiddebugkey"),
-              ("keystore/debug_password", "android"),
-          ):
-              line = f'{key}="{value}"'
-              if re.search(rf'^{re.escape(key)}=.*
-          test -s build/ShahrFarsh.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ShahrFarsh-3D-Android
-          path: build/ShahrFarsh.apk
-          if-no-files-found: error
-          retention-days: 30
-, tail, flags=re.M):
-                  tail = re.sub(rf'^{re.escape(key)}=.*
-          test -s build/ShahrFarsh.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ShahrFarsh-3D-Android
-          path: build/ShahrFarsh.apk
-          if-no-files-found: error
-          retention-days: 30
-, line, tail, flags=re.M)
-              else:
-                  tail = line + "\\n" + tail
-          path.write_text(head + marker + tail)
-          PY
+          sed -i "/^\[preset.0.options\]$/a keystore/debug=\"$DEBUG_KEYSTORE\"\nkeystore/debug_user=\"androiddebugkey\"\nkeystore/debug_password=\"android\"" game3d/export_presets.cfg
+          grep -A8 "^\[preset.0.options\]$" game3d/export_presets.cfg
           godot --headless --path game3d --editor --quit --verbose
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$DEBUG_KEYSTORE" GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android godot --headless --path game3d --export-debug "Android" ../build/ShahrFarsh.apk --verbose
           test -s build/ShahrFarsh.apk
+          file build/ShahrFarsh.apk
       - uses: actions/upload-artifact@v4
         with:
           name: ShahrFarsh-3D-Android
