@@ -64,7 +64,45 @@ jobs:
           mkdir -p build "$HOME/.local/share/godot/keystores"
           DEBUG_KEYSTORE="$HOME/.local/share/godot/keystores/debug.keystore"
           keytool -genkeypair -v -keystore "$DEBUG_KEYSTORE" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          unset GODOT_ANDROID_KEYSTORE_DEBUG_PATH GODOT_ANDROID_KEYSTORE_DEBUG_USER GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD
+          # Configure all debug signing fields explicitly in the preset; this avoids
+          # a blank Android preset validation error in headless Godot 4.3.
+          python3 - "$DEBUG_KEYSTORE" <<'PY'
+          from pathlib import Path
+          import re, sys
+          path = Path("game3d/export_presets.cfg")
+          data = path.read_text()
+          marker = "[preset.0.options]"
+          if marker not in data:
+              raise SystemExit("Android export preset options section is missing")
+          head, tail = data.split(marker, 1)
+          for key, value in (
+              ("keystore/debug", sys.argv[1]),
+              ("keystore/debug_user", "androiddebugkey"),
+              ("keystore/debug_password", "android"),
+          ):
+              line = f'{key}="{value}"'
+              if re.search(rf'^{re.escape(key)}=.*
+          test -s build/ShahrFarsh.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShahrFarsh-3D-Android
+          path: build/ShahrFarsh.apk
+          if-no-files-found: error
+          retention-days: 30
+, tail, flags=re.M):
+                  tail = re.sub(rf'^{re.escape(key)}=.*
+          test -s build/ShahrFarsh.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShahrFarsh-3D-Android
+          path: build/ShahrFarsh.apk
+          if-no-files-found: error
+          retention-days: 30
+, line, tail, flags=re.M)
+              else:
+                  tail = line + "\\n" + tail
+          path.write_text(head + marker + tail)
+          PY
           godot --headless --path game3d --editor --quit --verbose
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$DEBUG_KEYSTORE" GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android godot --headless --path game3d --export-debug "Android" ../build/ShahrFarsh.apk --verbose
           test -s build/ShahrFarsh.apk
